@@ -1,0 +1,944 @@
+# Let me create a fixed version of the portfolio HTML file with inline SVG icons
+# instead of relying on the problematic lucide CDN import
+
+fixed_html = '''<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alex Morgan - Full Stack Developer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://unpkg.com/framer-motion@10.16.4/dist/framer-motion.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: { 50: '#eff6ff', 100: '#dbeafe', 200: '#bfdbfe', 300: '#93c5fd', 400: '#60a5fa', 500: '#3b82f6', 600: '#2563eb', 700: '#1d4ed8', 800: '#1e40af', 900: '#1e3a8a', 950: '#172554' },
+                        secondary: { 50: '#fdf4ff', 100: '#fae8ff', 200: '#f5d0fe', 300: '#f0abfc', 400: '#e879f9', 500: '#d946ef', 600: '#c026d3', 700: '#a21caf', 800: '#86198f', 900: '#701a75', 950: '#4a044e' }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['Fira Code', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .gradient-text {
+            background: linear-gradient(135deg, #3b82f6 0%, #d946ef 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .glass {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .dark .glass {
+            background: rgba(17, 24, 39, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+    </style>
+</head>
+<body class="bg-gray-50 dark:bg-gray-950 text-gray-900 dark:text-gray-100 transition-colors duration-300">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+        const { motion, useScroll, useTransform, useInView, AnimatePresence } = window.Motion;
+
+        // Inline SVG Icons (no external dependency issues)
+        const Icons = {
+            Github: ({ size = 24, className = "" }) => (
+                <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                    <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/>
+                    <path d="M9 18c-4.51 2-5-2-7-2"/>
+                </svg>
+            ),
+            Linkedin: ({ size = 24, className = "" }) => (
+                <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                    <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/>
+                    <rect width="4" height="12" x="2" y="9"/>
+                    <circle cx="4" cy="4" r="2"/>
+                </svg>
+            ),
+            Twitter: ({ size = 24, className = "" }) => (
+                <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                    <path d="M22 4s-.7 2.1-2 3.4c1.6 10-9.4 17.3-18 11.6 2.2.1 4.4-.6 6-2C3 15.5.5 9.6 3 5c2.2 2.6 5.6 4.1 9 4-.9-4.2 4-6.6 7-3.8 1.1 0 3-1.2 3-1.2z"/>
+                </svg>
+            ),
+            Mail: ({ size = 24, className = "" }) => (
+                <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                    <rect width="20" height="16" x="2" y="4" rx="2"/>
+                    <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+                </svg>
+            ),
+            ExternalLink: ({ size = 24, className = "" }) => (
+                <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                    <path d="M15 3h6v6"/>
+                    <path d="M10 14 21 3"/>
+                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+                </svg>
+            ),
+            ChevronDown: ({ size = 24, className = "" }) => (
+                <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                    <path d="m6 9 6 6 6-6"/>
+                </svg>
+            ),
+            Code2: ({ size = 24, className = "" }) => (
+                <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                    <path d="m18 16 4-4-4-4"/>
+                    <path d="m6 8-4 4 4 4"/>
+                    <path d="m14.5 4-5 16"/>
+                </svg>
+            ),
+            Palette: ({ size = 24, className = "" }) => (
+                <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                    <circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/>
+                    <circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/>
+                    <circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/>
+                    <circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/>
+                    <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.01 17.461 2 12 2z"/>
+                </svg>
+            ),
+            Terminal: ({ size = 24, className = "" }) => (
+                <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                    <polyline points="4 17 10 11 4 5"/>
+                    <line x1="12" x2="20" y1="19" y2="19"/>
+                </svg>
+            ),
+            Cpu: ({ size = 24, className = "" }) => (
+                <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                    <path d="M12 20v2"/>
+                    <path d="M12 2v2"/>
+                    <path d="M17 20v2"/>
+                    <path d="M17 2v2"/>
+                    <path d="M2 12h2"/>
+                    <path d="M2 17h2"/>
+                    <path d="M2 7h2"/>
+                    <path d="M20 12h2"/>
+                    <path d="M20 17h2"/>
+                    <path d="M20 7h2"/>
+                    <path d="M7 20v2"/>
+                    <path d="M7 2v2"/>
+                    <rect x="4" y="4" width="16" height="16" rx="2"/>
+                    <rect x="8" y="8" width="8" height="8" rx="1"/>
+                </svg>
+            ),
+            ArrowUpRight: ({ size = 24, className = "" }) => (
+                <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                    <path d="M7 7h10v10"/>
+                    <path d="M7 17 17 7"/>
+                </svg>
+            ),
+            Moon: ({ size = 24, className = "" }) => (
+                <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                    <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+                </svg>
+            ),
+            Sun: ({ size = 24, className = "" }) => (
+                <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                    <circle cx="12" cy="12" r="4"/>
+                    <path d="M12 2v2"/>
+                    <path d="M12 20v2"/>
+                    <path d="m4.93 4.93 1.41 1.41"/>
+                    <path d="m17.66 17.66 1.41 1.41"/>
+                    <path d="M2 12h2"/>
+                    <path d="M20 12h2"/>
+                    <path d="m6.34 17.66-1.41 1.41"/>
+                    <path d="m19.07 4.93-1.41 1.41"/>
+                </svg>
+            ),
+            Menu: ({ size = 24, className = "" }) => (
+                <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                    <line x1="4" x2="20" y1="12" y2="12"/>
+                    <line x1="4" x2="20" y1="6" y2="6"/>
+                    <line x1="4" x2="20" y1="18" y2="18"/>
+                </svg>
+            ),
+            X: ({ size = 24, className = "" }) => (
+                <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                    <path d="M18 6 6 18"/>
+                    <path d="m6 6 12 12"/>
+                </svg>
+            ),
+            Sparkles: ({ size = 24, className = "" }) => (
+                <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                    <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/>
+                    <path d="M5 3v4"/>
+                    <path d="M19 17v4"/>
+                    <path d="M3 5h4"/>
+                    <path d="M17 19h4"/>
+                </svg>
+            ),
+            Download: ({ size = 24, className = "" }) => (
+                <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                    <polyline points="7 10 12 15 17 10"/>
+                    <line x1="12" x2="12" y1="15" y2="3"/>
+                </svg>
+            ),
+            Globe: ({ size = 24, className = "" }) => (
+                <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                    <circle cx="12" cy="12" r="10"/>
+                    <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/>
+                    <path d="M2 12h20"/>
+                </svg>
+            )
+        };
+
+        // Custom hook for scroll progress
+        const useScrollProgress = () => {
+            const { scrollYProgress } = useScroll();
+            const scaleX = useTransform(scrollYProgress, [0, 1], [0, 1]);
+            return scaleX;
+        };
+
+        // Particle Background Component
+        const ParticleBackground = () => {
+            const canvasRef = useRef(null);
+            
+            useEffect(() => {
+                const canvas = canvasRef.current;
+                const ctx = canvas.getContext('2d');
+                let animationFrameId;
+                
+                const resize = () => {
+                    canvas.width = window.innerWidth;
+                    canvas.height = window.innerHeight;
+                };
+                resize();
+                window.addEventListener('resize', resize);
+
+                const particles = [];
+                const particleCount = 50;
+                
+                for (let i = 0; i < particleCount; i++) {
+                    particles.push({
+                        x: Math.random() * canvas.width,
+                        y: Math.random() * canvas.height,
+                        vx: (Math.random() - 0.5) * 0.5,
+                        vy: (Math.random() - 0.5) * 0.5,
+                        size: Math.random() * 2 + 1,
+                        opacity: Math.random() * 0.5 + 0.2
+                    });
+                }
+
+                const animate = () => {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    
+                    particles.forEach((particle, i) => {
+                        particle.x += particle.vx;
+                        particle.y += particle.vy;
+
+                        if (particle.x < 0 || particle.x > canvas.width) particle.vx *= -1;
+                        if (particle.y < 0 || particle.y > canvas.height) particle.vy *= -1;
+
+                        ctx.beginPath();
+                        ctx.arc(particle.x, particle.y, particle.size, 0, Math.PI * 2);
+                        ctx.fillStyle = `rgba(59, 130, 246, ${particle.opacity})`;
+                        ctx.fill();
+
+                        for (let j = i + 1; j < particles.length; j++) {
+                            const dx = particles[j].x - particle.x;
+                            const dy = particles[j].y - particle.y;
+                            const distance = Math.sqrt(dx * dx + dy * dy);
+
+                            if (distance < 150) {
+                                ctx.beginPath();
+                                ctx.moveTo(particle.x, particle.y);
+                                ctx.lineTo(particles[j].x, particles[j].y);
+                                ctx.strokeStyle = `rgba(59, 130, 246, ${0.1 * (1 - distance / 150)})`;
+                                ctx.lineWidth = 1;
+                                ctx.stroke();
+                            }
+                        }
+                    });
+
+                    animationFrameId = requestAnimationFrame(animate);
+                };
+
+                animate();
+
+                return () => {
+                    window.removeEventListener('resize', resize);
+                    cancelAnimationFrame(animationFrameId);
+                };
+            }, []);
+
+            return <canvas ref={canvasRef} className="fixed inset-0 pointer-events-none z-0 opacity-40" />;
+        };
+
+        // Navigation Component
+        const Navbar = ({ darkMode, setDarkMode }) => {
+            const [isOpen, setIsOpen] = useState(false);
+            const [scrolled, setScrolled] = useState(false);
+
+            useEffect(() => {
+                const handleScroll = () => setScrolled(window.scrollY > 50);
+                window.addEventListener('scroll', handleScroll);
+                return () => window.removeEventListener('scroll', handleScroll);
+            }, []);
+
+            const navLinks = [
+                { name: 'Home', href: '#home' },
+                { name: 'About', href: '#about' },
+                { name: 'Skills', href: '#skills' },
+                { name: 'Projects', href: '#projects' },
+                { name: 'Contact', href: '#contact' },
+            ];
+
+            return (
+                <motion.nav 
+                    initial={{ y: -100 }}
+                    animate={{ y: 0 }}
+                    transition={{ duration: 0.6, ease: "easeOut" }}
+                    className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${scrolled ? 'glass shadow-lg' : 'bg-transparent'}`}
+                >
+                    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                        <div className="flex items-center justify-between h-16">
+                            <motion.a 
+                                href="#home"
+                                className="text-2xl font-bold gradient-text"
+                                whileHover={{ scale: 1.05 }}
+                                whileTap={{ scale: 0.95 }}
+                            >
+                                AM.
+                            </motion.a>
+
+                            <div className="hidden md:flex items-center space-x-8">
+                                {navLinks.map((link) => (
+                                    <motion.a
+                                        key={link.name}
+                                        href={link.href}
+                                        className="text-sm font-medium text-gray-600 dark:text-gray-300 hover:text-primary-600 dark:hover:text-primary-400 transition-colors relative group"
+                                        whileHover={{ y: -2 }}
+                                    >
+                                        {link.name}
+                                        <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-primary-500 transition-all group-hover:w-full" />
+                                    </motion.a>
+                                ))}
+                                <motion.button
+                                    whileHover={{ scale: 1.1, rotate: 180 }}
+                                    whileTap={{ scale: 0.9 }}
+                                    onClick={() => setDarkMode(!darkMode)}
+                                    className="p-2 rounded-full hover:bg-gray-200 dark:hover:bg-gray-800 transition-colors"
+                                >
+                                    {darkMode ? <Icons.Sun size={20} /> : <Icons.Moon size={20} />}
+                                </motion.button>
+                            </div>
+
+                            <div className="md:hidden flex items-center space-x-4">
+                                <button onClick={() => setDarkMode(!darkMode)} className="p-2">
+                                    {darkMode ? <Icons.Sun size={20} /> : <Icons.Moon size={20} />}
+                                </button>
+                                <button onClick={() => setIsOpen(!isOpen)} className="p-2">
+                                    {isOpen ? <Icons.X size={24} /> : <Icons.Menu size={24} />}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <AnimatePresence>
+                        {isOpen && (
+                            <motion.div
+                                initial={{ opacity: 0, height: 0 }}
+                                animate={{ opacity: 1, height: 'auto' }}
+                                exit={{ opacity: 0, height: 0 }}
+                                className="md:hidden glass border-t"
+                            >
+                                <div className="px-4 pt-2 pb-6 space-y-2">
+                                    {navLinks.map((link, index) => (
+                                        <motion.a
+                                            key={link.name}
+                                            href={link.href}
+                                            initial={{ x: -20, opacity: 0 }}
+                                            animate={{ x: 0, opacity: 1 }}
+                                            transition={{ delay: index * 0.1 }}
+                                            onClick={() => setIsOpen(false)}
+                                            className="block px-3 py-2 rounded-md text-base font-medium hover:bg-primary-50 dark:hover:bg-gray-800 transition-colors"
+                                        >
+                                            {link.name}
+                                        </motion.a>
+                                    ))}
+                                </div>
+                            </motion.div>
+                        )}
+                    </AnimatePresence>
+                </motion.nav>
+            );
+        };
+
+        // Hero Section
+        const Hero = () => {
+            const ref = useRef(null);
+            const isInView = useInView(ref, { once: true });
+
+            return (
+                <section id="home" className="relative min-h-screen flex items-center justify-center overflow-hidden pt-16">
+                    <div className="absolute inset-0 bg-gradient-to-b from-primary-50/50 to-transparent dark:from-primary-950/20 dark:to-transparent -z-10" />
+                    
+                    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 text-center" ref={ref}>
+                        <motion.div
+                            variants={{
+                                hidden: { opacity: 0 },
+                                visible: { opacity: 1, transition: { staggerChildren: 0.15, delayChildren: 0.3 } }
+                            }}
+                            initial="hidden"
+                            animate={isInView ? "visible" : "hidden"}
+                            className="space-y-8"
+                        >
+                            <motion.div 
+                                variants={{ hidden: { y: 20, opacity: 0 }, visible: { y: 0, opacity: 1 } }}
+                                className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary-100 dark:bg-primary-900/30 text-primary-700 dark:text-primary-300 text-sm font-medium border border-primary-200 dark:border-primary-800"
+                            >
+                                <Icons.Sparkles size={16} />
+                                Available for freelance work
+                            </motion.div>
+
+                            <motion.h1 
+                                variants={{ hidden: { y: 30, opacity: 0 }, visible: { y: 0, opacity: 1 } }}
+                                className="text-5xl md:text-7xl lg:text-8xl font-bold tracking-tight"
+                            >
+                                Hi, I'm <span className="gradient-text">Alex Morgan</span>
+                            </motion.h1>
+
+                            <motion.p 
+                                variants={{ hidden: { y: 30, opacity: 0 }, visible: { y: 0, opacity: 1 } }}
+                                className="text-xl md:text-2xl text-gray-600 dark:text-gray-400 max-w-3xl mx-auto leading-relaxed"
+                            >
+                                Full Stack Developer crafting <span className="text-primary-600 dark:text-primary-400 font-semibold">digital experiences</span> that blend beautiful design with cutting-edge technology.
+                            </motion.p>
+
+                            <motion.div 
+                                variants={{ hidden: { y: 30, opacity: 0 }, visible: { y: 0, opacity: 1 } }}
+                                className="flex flex-col sm:flex-row gap-4 justify-center pt-4"
+                            >
+                                <motion.a
+                                    href="#projects"
+                                    className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-primary-600 text-white font-semibold shadow-lg shadow-primary-500/30 hover:bg-primary-700 transition-colors"
+                                    whileHover={{ scale: 1.05, boxShadow: "0 20px 40px -10px rgba(59, 130, 246, 0.5)" }}
+                                    whileTap={{ scale: 0.95 }}
+                                >
+                                    View My Work
+                                    <Icons.ArrowUpRight size={20} />
+                                </motion.a>
+                                <motion.a
+                                    href="#contact"
+                                    className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full border-2 border-gray-300 dark:border-gray-700 font-semibold hover:border-primary-500 dark:hover:border-primary-500 hover:text-primary-600 dark:hover:text-primary-400 transition-all"
+                                    whileHover={{ scale: 1.05 }}
+                                    whileTap={{ scale: 0.95 }}
+                                >
+                                    <Icons.Mail size={20} />
+                                    Get In Touch
+                                </motion.a>
+                            </motion.div>
+
+                            <motion.div 
+                                className="hidden lg:flex justify-center gap-4 pt-12 flex-wrap"
+                                variants={{ hidden: { opacity: 0 }, visible: { opacity: 1, transition: { staggerChildren: 0.1, delayChildren: 1 } } }}
+                            >
+                                {['React', 'TypeScript', 'Node.js', 'Tailwind', 'Next.js', 'PostgreSQL'].map((tech, i) => (
+                                    <motion.span
+                                        key={tech}
+                                        variants={{ hidden: { y: 20, opacity: 0 }, visible: { y: 0, opacity: 1 } }}
+                                        className="px-4 py-2 rounded-full bg-white dark:bg-gray-800 shadow-md border border-gray-200 dark:border-gray-700 text-sm font-medium text-gray-700 dark:text-gray-300"
+                                        whileHover={{ y: -5, scale: 1.1 }}
+                                    >
+                                        {tech}
+                                    </motion.span>
+                                ))}
+                            </motion.div>
+                        </motion.div>
+
+                        <motion.div
+                            className="absolute bottom-8 left-1/2 -translate-x-1/2"
+                            animate={{ y: [0, 10, 0] }}
+                            transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+                        >
+                            <Icons.ChevronDown className="w-6 h-6 text-gray-400" />
+                        </motion.div>
+                    </div>
+                </section>
+            );
+        };
+
+        // About Section
+        const About = () => {
+            const ref = useRef(null);
+            const isInView = useInView(ref, { once: true, margin: "-100px" });
+
+            const stats = [
+                { number: "5+", label: "Years Experience" },
+                { number: "50+", label: "Projects Completed" },
+                { number: "30+", label: "Happy Clients" },
+                { number: "100%", label: "Commitment" },
+            ];
+
+            return (
+                <section id="about" className="py-24 relative">
+                    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8" ref={ref}>
+                        <div className="grid lg:grid-cols-2 gap-16 items-center">
+                            <motion.div
+                                initial={{ opacity: 0, x: -50 }}
+                                animate={isInView ? { opacity: 1, x: 0 } : {}}
+                                transition={{ duration: 0.8 }}
+                                className="relative"
+                            >
+                                <div className="aspect-square rounded-3xl overflow-hidden bg-gradient-to-br from-primary-500 to-secondary-500 p-1">
+                                    <div className="w-full h-full rounded-[22px] bg-gray-100 dark:bg-gray-900 flex items-center justify-center">
+                                        <div className="text-center p-8">
+                                            <div className="w-32 h-32 mx-auto mb-6 rounded-full bg-gradient-to-br from-primary-400 to-secondary-400 flex items-center justify-center text-white text-4xl font-bold">
+                                                AM
+                                            </div>
+                                            <p className="text-gray-500 dark:text-gray-400">Full Stack Developer</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <motion.div
+                                    className="absolute -bottom-6 -right-6 w-48 h-48 bg-primary-500/10 rounded-full blur-3xl"
+                                    animate={{ scale: [1, 1.2, 1], opacity: [0.5, 0.8, 0.5] }}
+                                    transition={{ duration: 5, repeat: Infinity }}
+                                />
+                            </motion.div>
+
+                            <motion.div
+                                initial={{ opacity: 0, x: 50 }}
+                                animate={isInView ? { opacity: 1, x: 0 } : {}}
+                                transition={{ duration: 0.8, delay: 0.2 }}
+                                className="space-y-6"
+                            >
+                                <h2 className="text-3xl md:text-4xl font-bold">
+                                    About <span className="gradient-text">Me</span>
+                                </h2>
+                                <p className="text-lg text-gray-600 dark:text-gray-400 leading-relaxed">
+                                    I'm a passionate full-stack developer with a keen eye for design and a love for creating seamless user experiences. With expertise in modern web technologies, I transform complex problems into elegant, efficient solutions.
+                                </p>
+                                <p className="text-lg text-gray-600 dark:text-gray-400 leading-relaxed">
+                                    When I'm not coding, you'll find me exploring new technologies, contributing to open-source projects, or sharing knowledge with the developer community.
+                                </p>
+
+                                <div className="grid grid-cols-2 gap-6 pt-6">
+                                    {stats.map((stat, index) => (
+                                        <motion.div
+                                            key={stat.label}
+                                            initial={{ opacity: 0, y: 20 }}
+                                            animate={isInView ? { opacity: 1, y: 0 } : {}}
+                                            transition={{ delay: 0.4 + index * 0.1 }}
+                                            className="p-4 rounded-2xl bg-white dark:bg-gray-800 shadow-lg border border-gray-100 dark:border-gray-700"
+                                            whileHover={{ y: -5, scale: 1.02 }}
+                                        >
+                                            <div className="text-3xl font-bold gradient-text">{stat.number}</div>
+                                            <div className="text-sm text-gray-500 dark:text-gray-400 mt-1">{stat.label}</div>
+                                        </motion.div>
+                                    ))}
+                                </div>
+
+                                <motion.a
+                                    href="#"
+                                    className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-gray-900 dark:bg-white text-white dark:text-gray-900 font-medium mt-4"
+                                    whileHover={{ scale: 1.05 }}
+                                    whileTap={{ scale: 0.95 }}
+                                >
+                                    <Icons.Download size={18} />
+                                    Download Resume
+                                </motion.a>
+                            </motion.div>
+                        </div>
+                    </div>
+                </section>
+            );
+        };
+
+        // Skills Section
+        const Skills = () => {
+            const ref = useRef(null);
+            const isInView = useInView(ref, { once: true, margin: "-100px" });
+
+            const skills = [
+                { category: "Frontend", icon: <Icons.Palette size={24} />, items: ["React", "Next.js", "TypeScript", "Tailwind CSS", "Framer Motion", "Three.js"] },
+                { category: "Backend", icon: <Icons.Terminal size={24} />, items: ["Node.js", "Python", "PostgreSQL", "MongoDB", "GraphQL", "Redis"] },
+                { category: "DevOps", icon: <Icons.Cpu size={24} />, items: ["Docker", "AWS", "CI/CD", "Kubernetes", "Linux", "Nginx"] },
+                { category: "Tools", icon: <Icons.Code2 size={24} />, items: ["Git", "Figma", "VS Code", "Postman", "Jest", "Storybook"] },
+            ];
+
+            return (
+                <section id="skills" className="py-24 bg-gray-100 dark:bg-gray-900/50">
+                    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8" ref={ref}>
+                        <motion.div
+                            initial={{ opacity: 0, y: 20 }}
+                            animate={isInView ? { opacity: 1, y: 0 } : {}}
+                            className="text-center mb-16"
+                        >
+                            <h2 className="text-3xl md:text-4xl font-bold mb-4">My <span className="gradient-text">Skills</span></h2>
+                            <p className="text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
+                                Technologies and tools I use to bring ideas to life
+                            </p>
+                        </motion.div>
+
+                        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+                            {skills.map((skill, index) => (
+                                <motion.div
+                                    key={skill.category}
+                                    initial={{ opacity: 0, y: 30 }}
+                                    animate={isInView ? { opacity: 1, y: 0 } : {}}
+                                    transition={{ delay: index * 0.1 }}
+                                    whileHover={{ y: -10, scale: 1.02 }}
+                                    className="p-6 rounded-2xl bg-white dark:bg-gray-800 shadow-lg border border-gray-200 dark:border-gray-700 group"
+                                >
+                                    <div className="w-12 h-12 rounded-xl bg-primary-100 dark:bg-primary-900/30 flex items-center justify-center text-primary-600 dark:text-primary-400 mb-4 group-hover:scale-110 transition-transform">
+                                        {skill.icon}
+                                    </div>
+                                    <h3 className="text-xl font-bold mb-4">{skill.category}</h3>
+                                    <div className="flex flex-wrap gap-2">
+                                        {skill.items.map((item) => (
+                                            <span key={item} className="px-3 py-1 rounded-full text-sm bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300">
+                                                {item}
+                                            </span>
+                                        ))}
+                                    </div>
+                                </motion.div>
+                            ))}
+                        </div>
+                    </div>
+                </section>
+            );
+        };
+
+        // Projects Section
+        const Projects = () => {
+            const ref = useRef(null);
+            const isInView = useInView(ref, { once: true, margin: "-100px" });
+
+            const projects = [
+                {
+                    title: "E-Commerce Platform",
+                    description: "Full-stack e-commerce solution with real-time inventory, AI recommendations, and seamless checkout.",
+                    tags: ["Next.js", "TypeScript", "Stripe", "PostgreSQL"],
+                    image: "bg-gradient-to-br from-blue-500 to-purple-600",
+                    links: { demo: "#", github: "#" }
+                },
+                {
+                    title: "Task Management App",
+                    description: "Collaborative project management tool with real-time updates, Kanban boards, and team analytics.",
+                    tags: ["React", "Node.js", "Socket.io", "MongoDB"],
+                    image: "bg-gradient-to-br from-emerald-500 to-teal-600",
+                    links: { demo: "#", github: "#" }
+                },
+                {
+                    title: "AI Content Generator",
+                    description: "AI-powered platform for generating marketing copy, blog posts, and social media content.",
+                    tags: ["Python", "FastAPI", "OpenAI", "React"],
+                    image: "bg-gradient-to-br from-orange-500 to-red-600",
+                    links: { demo: "#", github: "#" }
+                },
+                {
+                    title: "Analytics Dashboard",
+                    description: "Real-time data visualization dashboard with customizable widgets and export capabilities.",
+                    tags: ["Vue.js", "D3.js", "Firebase", "Tailwind"],
+                    image: "bg-gradient-to-br from-pink-500 to-rose-600",
+                    links: { demo: "#", github: "#" }
+                }
+            ];
+
+            return (
+                <section id="projects" className="py-24">
+                    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8" ref={ref}>
+                        <motion.div
+                            initial={{ opacity: 0, y: 20 }}
+                            animate={isInView ? { opacity: 1, y: 0 } : {}}
+                            className="text-center mb-16"
+                        >
+                            <h2 className="text-3xl md:text-4xl font-bold mb-4">Featured <span className="gradient-text">Projects</span></h2>
+                            <p className="text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
+                                A selection of my recent work and personal projects
+                            </p>
+                        </motion.div>
+
+                        <div className="grid md:grid-cols-2 gap-8">
+                            {projects.map((project, index) => (
+                                <motion.div
+                                    key={project.title}
+                                    initial={{ opacity: 0, y: 30 }}
+                                    animate={isInView ? { opacity: 1, y: 0 } : {}}
+                                    transition={{ delay: index * 0.15 }}
+                                    className="group relative rounded-2xl overflow-hidden bg-white dark:bg-gray-800 shadow-lg border border-gray-200 dark:border-gray-700"
+                                    whileHover={{ y: -5 }}
+                                >
+                                    <div className={`h-48 ${project.image} relative overflow-hidden`}>
+                                        <div className="absolute inset-0 bg-black/20 group-hover:bg-black/40 transition-colors" />
+                                        <motion.div 
+                                            className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                                            initial={false}
+                                        >
+                                            <div className="flex gap-4">
+                                                <motion.a 
+                                                    href={project.links.demo}
+                                                    className="p-3 rounded-full bg-white/20 backdrop-blur-sm text-white hover:bg-white/40 transition-colors"
+                                                    whileHover={{ scale: 1.1 }}
+                                                    whileTap={{ scale: 0.9 }}
+                                                >
+                                                    <Icons.ExternalLink size={20} />
+                                                </motion.a>
+                                                <motion.a 
+                                                    href={project.links.github}
+                                                    className="p-3 rounded-full bg-white/20 backdrop-blur-sm text-white hover:bg-white/40 transition-colors"
+                                                    whileHover={{ scale: 1.1 }}
+                                                    whileTap={{ scale: 0.9 }}
+                                                >
+                                                    <Icons.Github size={20} />
+                                                </motion.a>
+                                            </div>
+                                        </motion.div>
+                                    </div>
+                                    <div className="p-6">
+                                        <h3 className="text-xl font-bold mb-2 group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors">
+                                            {project.title}
+                                        </h3>
+                                        <p className="text-gray-600 dark:text-gray-400 mb-4">
+                                            {project.description}
+                                        </p>
+                                        <div className="flex flex-wrap gap-2">
+                                            {project.tags.map((tag) => (
+                                                <span key={tag} className="px-3 py-1 rounded-full text-xs font-medium bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-300 border border-primary-200 dark:border-primary-800">
+                                                    {tag}
+                                                </span>
+                                            ))}
+                                        </div>
+                                    </div>
+                                </motion.div>
+                            ))}
+                        </div>
+                    </div>
+                </section>
+            );
+        };
+
+        // Contact Section
+        const Contact = () => {
+            const ref = useRef(null);
+            const isInView = useInView(ref, { once: true, margin: "-100px" });
+            const [formState, setFormState] = useState({ name: '', email: '', message: '' });
+            const [isSubmitting, setIsSubmitting] = useState(false);
+            const [submitted, setSubmitted] = useState(false);
+
+            const handleSubmit = async (e) => {
+                e.preventDefault();
+                setIsSubmitting(true);
+                await new Promise(resolve => setTimeout(resolve, 1500));
+                setIsSubmitting(false);
+                setSubmitted(true);
+                setFormState({ name: '', email: '', message: '' });
+                setTimeout(() => setSubmitted(false), 3000);
+            };
+
+            return (
+                <section id="contact" className="py-24 bg-gray-100 dark:bg-gray-900/50">
+                    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8" ref={ref}>
+                        <div className="grid lg:grid-cols-2 gap-16">
+                            <motion.div
+                                initial={{ opacity: 0, x: -30 }}
+                                animate={isInView ? { opacity: 1, x: 0 } : {}}
+                                transition={{ duration: 0.6 }}
+                                className="space-y-8"
+                            >
+                                <div>
+                                    <h2 className="text-3xl md:text-4xl font-bold mb-4">Let's <span className="gradient-text">Connect</span></h2>
+                                    <p className="text-gray-600 dark:text-gray-400 text-lg">
+                                        Have a project in mind or just want to chat? I'm always open to discussing new opportunities and creative ideas.
+                                    </p>
+                                </div>
+
+                                <div className="space-y-4">
+                                    {[
+                                        { icon: <Icons.Mail size={20} />, label: "Email", value: "alex.morgan@example.com", href: "mailto:alex.morgan@example.com" },
+                                        { icon: <Icons.Github size={20} />, label: "GitHub", value: "@alexmorgan", href: "#" },
+                                        { icon: <Icons.Linkedin size={20} />, label: "LinkedIn", value: "Alex Morgan", href: "#" },
+                                        { icon: <Icons.Twitter size={20} />, label: "Twitter", value: "@alexmorgan", href: "#" },
+                                    ].map((contact) => (
+                                        <motion.a
+                                            key={contact.label}
+                                            href={contact.href}
+                                            className="flex items-center gap-4 p-4 rounded-xl bg-white dark:bg-gray-800 shadow-sm border border-gray-200 dark:border-gray-700 hover:border-primary-500 dark:hover:border-primary-500 transition-colors group"
+                                            whileHover={{ x: 5 }}
+                                        >
+                                            <div className="w-10 h-10 rounded-lg bg-primary-100 dark:bg-primary-900/30 flex items-center justify-center text-primary-600 dark:text-primary-400 group-hover:scale-110 transition-transform">
+                                                {contact.icon}
+                                            </div>
+                                            <div>
+                                                <div className="text-sm text-gray-500 dark:text-gray-400">{contact.label}</div>
+                                                <div className="font-medium">{contact.value}</div>
+                                            </div>
+                                        </motion.a>
+                                    ))}
+                                </div>
+                            </motion.div>
+
+                            <motion.div
+                                initial={{ opacity: 0, x: 30 }}
+                                animate={isInView ? { opacity: 1, x: 0 } : {}}
+                                transition={{ duration: 0.6, delay: 0.2 }}
+                            >
+                                <form onSubmit={handleSubmit} className="space-y-6 bg-white dark:bg-gray-800 p-8 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700">
+                                    <div>
+                                        <label className="block text-sm font-medium mb-2">Name</label>
+                                        <input
+                                            type="text"
+                                            value={formState.name}
+                                            onChange={(e) => setFormState({...formState, name: e.target.value})}
+                                            className="w-full px-4 py-3 rounded-xl bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 outline-none transition-all"
+                                            placeholder="John Doe"
+                                            required
+                                        />
+                                    </div>
+                                    <div>
+                                        <label className="block text-sm font-medium mb-2">Email</label>
+                                        <input
+                                            type="email"
+                                            value={formState.email}
+                                            onChange={(e) => setFormState({...formState, email: e.target.value})}
+                                            className="w-full px-4 py-3 rounded-xl bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 outline-none transition-all"
+                                            placeholder="john@example.com"
+                                            required
+                                        />
+                                    </div>
+                                    <div>
+                                        <label className="block text-sm font-medium mb-2">Message</label>
+                                        <textarea
+                                            value={formState.message}
+                                            onChange={(e) => setFormState({...formState, message: e.target.value})}
+                                            rows={4}
+                                            className="w-full px-4 py-3 rounded-xl bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 outline-none transition-all resize-none"
+                                            placeholder="Tell me about your project..."
+                                            required
+                                        />
+                                    </div>
+                                    <motion.button
+                                        type="submit"
+                                        disabled={isSubmitting}
+                                        className="w-full py-4 rounded-xl bg-primary-600 text-white font-semibold shadow-lg shadow-primary-500/30 hover:bg-primary-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2"
+                                        whileHover={{ scale: 1.02 }}
+                                        whileTap={{ scale: 0.98 }}
+                                    >
+                                        {isSubmitting ? (
+                                            <motion.div
+                                                animate={{ rotate: 360 }}
+                                                transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
+                                                className="w-5 h-5 border-2 border-white border-t-transparent rounded-full"
+                                            />
+                                        ) : submitted ? (
+                                            "Message Sent!"
+                                        ) : (
+                                            <>
+                                                Send Message
+                                                <Icons.ArrowUpRight size={18} />
+                                            </>
+                                        )}
+                                    </motion.button>
+                                </form>
+                            </motion.div>
+                        </div>
+                    </div>
+                </section>
+            );
+        };
+
+        // Footer
+        const Footer = () => {
+            return (
+                <footer className="py-8 border-t border-gray-200 dark:border-gray-800">
+                    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-4">
+                        <div className="text-sm text-gray-500 dark:text-gray-400">
+                            © 2026 Alex Morgan. All rights reserved.
+                        </div>
+                        <div className="flex gap-6">
+                            {[
+                                { icon: <Icons.Github size={18} />, href: "#" },
+                                { icon: <Icons.Linkedin size={18} />, href: "#" },
+                                { icon: <Icons.Twitter size={18} />, href: "#" },
+                                { icon: <Icons.Mail size={18} />, href: "mailto:alex.morgan@example.com" },
+                            ].map((social, index) => (
+                                <motion.a
+                                    key={index}
+                                    href={social.href}
+                                    className="text-gray-400 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"
+                                    whileHover={{ y: -3, scale: 1.1 }}
+                                    whileTap={{ scale: 0.9 }}
+                                >
+                                    {social.icon}
+                                </motion.a>
+                            ))}
+                        </div>
+                    </div>
+                </footer>
+            );
+        };
+
+        // Scroll Progress Bar
+        const ScrollProgress = () => {
+            const scaleX = useScrollProgress();
+            return (
+                <motion.div
+                    className="fixed top-0 left-0 right-0 h-1 bg-gradient-to-r from-primary-500 to-secondary-500 origin-left z-50"
+                    style={{ scaleX }}
+                />
+            );
+        };
+
+        // Main App
+        const App = () => {
+            const [darkMode, setDarkMode] = useState(false);
+
+            useEffect(() => {
+                if (darkMode) {
+                    document.documentElement.classList.add('dark');
+                } else {
+                    document.documentElement.classList.remove('dark');
+                }
+            }, [darkMode]);
+
+            useEffect(() => {
+                if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                    setDarkMode(true);
+                }
+            }, []);
+
+            return (
+                <div className="relative">
+                    <ParticleBackground />
+                    <ScrollProgress />
+                    <Navbar darkMode={darkMode} setDarkMode={setDarkMode} />
+                    <main className="relative z-10">
+                        <Hero />
+                        <About />
+                        <Skills />
+                        <Projects />
+                        <Contact />
+                    </main>
+                    <Footer />
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>'''
+
+# Save the fixed HTML file
+with open('/mnt/agents/output/portfolio_fixed.html', 'w', encoding='utf-8') as f:
+    f.write(fixed_html)
+
+print("Fixed portfolio HTML saved successfully!")
+print("File location: /mnt/agents/output/portfolio_fixed.html")
+print("\nKey fix: Replaced problematic lucide CDN import with inline SVG icon components.")

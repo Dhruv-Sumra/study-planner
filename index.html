@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="StudyForge is a modern interactive study planner for students, professionals, and lifelong learners." />
+    <title>StudyForge</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Syne:wght@400;600;700;800&family=Lora:ital,wght@0,400;0,500;1,400&family=DM+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="assets/css/design-system.css" />
+    <link rel="stylesheet" href="assets/css/animations.css" />
+    <link rel="stylesheet" href="assets/css/components.css" />
+    <link rel="stylesheet" href="assets/css/layouts.css" />
+  </head>
+  <body class="noise-texture">
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Primary navigation">
+        <a class="brand" href="#dashboard" aria-label="StudyForge dashboard">
+          <span class="brand-mark">SF</span>
+          <span>
+            <strong>StudyForge</strong>
+            <small id="levelTitle">Curious Mind</small>
+          </span>
+        </a>
+
+        <nav class="nav-list" id="navList">
+          <a class="nav-item active" href="#dashboard" data-route="dashboard"><i data-lucide="layout-dashboard"></i><span>Dashboard</span></a>
+          <a class="nav-item" href="#planner" data-route="planner"><i data-lucide="calendar-days"></i><span>Planner</span></a>
+          <a class="nav-item" href="#subjects" data-route="subjects"><i data-lucide="book-open"></i><span>Subjects</span></a>
+          <a class="nav-item" href="#tasks" data-route="tasks"><i data-lucide="badge-check"></i><span>Tasks</span></a>
+          <a class="nav-item" href="#focus" data-route="focus"><i data-lucide="timer"></i><span>Focus</span></a>
+          <a class="nav-item" href="#analytics" data-route="analytics"><i data-lucide="bar-chart-3"></i><span>Analytics</span></a>
+          <a class="nav-item" href="#goals" data-route="goals"><i data-lucide="target"></i><span>Goals</span></a>
+          <a class="nav-item" href="#notes" data-route="notes"><i data-lucide="notebook-pen"></i><span>Notes</span></a>
+          <a class="nav-item" href="#settings" data-route="settings"><i data-lucide="settings"></i><span>Settings</span></a>
+        </nav>
+
+        <section class="sidebar-card">
+          <p class="overline">Scholar level</p>
+          <div class="level-lockup">
+            <strong id="userLevel">1</strong>
+            <span id="userXp">0 XP</span>
+          </div>
+          <div class="progress-track" aria-hidden="true"><span id="sidebarXpBar"></span></div>
+        </section>
+      </aside>
+
+      <main class="workspace">
+        <header class="topbar">
+          <div>
+            <p class="overline" id="currentDate">Today</p>
+            <h1 id="pageTitle">Dashboard</h1>
+          </div>
+          <div class="top-actions">
+            <label class="search-field">
+              <span class="sr-only">Search planner</span>
+              <i data-lucide="search"></i>
+              <input id="globalSearch" type="search" placeholder="Search tasks, notes, subjects..." />
+            </label>
+            <button class="icon-button" id="quickAddButton" type="button" aria-label="Quick add task" title="Quick add task"><i data-lucide="plus"></i></button>
+            <button class="icon-button" id="themeToggle" type="button" aria-label="Toggle theme" title="Toggle theme"><i data-lucide="moon"></i></button>
+          </div>
+        </header>
+
+        <section class="view active" id="dashboardView" data-title="Dashboard">
+          <div class="hero-bg command-center">
+            <div class="hero-copy">
+              <p class="overline">Command center</p>
+              <h2>Forge a learning rhythm that survives real life.</h2>
+              <p id="dailyQuote">Discipline is built in small, repeatable rituals.</p>
+              <div class="hero-actions">
+                <button class="btn btn-primary" data-route-button="planner" type="button"><i data-lucide="calendar-plus"></i>Plan week</button>
+                <button class="btn btn-secondary" data-route-button="focus" type="button"><i data-lucide="play"></i>Start focus</button>
+              </div>
+            </div>
+            <div class="hero-ledger" aria-label="Today overview">
+              <article><span>Study today</span><strong id="todayHours">0h</strong></article>
+              <article><span>Streak</span><strong id="streakCount">0</strong></article>
+              <article><span>Tasks done</span><strong id="tasksDoneToday">0</strong></article>
+              <article><span>Focus sessions</span><strong id="focusSessionsToday">0</strong></article>
+            </div>
+          </div>
+
+          <div class="stats-row">
+            <article class="stat-card"><span>Active tasks</span><strong id="activeTaskCount">0</strong><small>Across all subjects</small></article>
+            <article class="stat-card"><span>Upcoming deadlines</span><strong id="deadlineCount">0</strong><small>Next seven days</small></article>
+            <article class="stat-card"><span>Weekly minutes</span><strong id="weeklyMinutes">0</strong><small>Logged focus time</small></article>
+            <article class="stat-card"><span>Level progress</span><strong id="levelProgress">0%</strong><small>To next rank</small></article>
+          </div>
+
+          <div class="dashboard-grid">
+            <section class="card span-7">
+              <div class="card-header">
+                <div><p class="overline">Urgent</p><h3>Active Tasks</h3></div>
+                <button class="btn btn-ghost" data-route-button="tasks" type="button">View all</button>
+              </div>
+              <div class="task-list" id="urgentTasks"></div>
+            </section>
+            <section class="card span-5">
+              <div class="card-header">
+                <div><p class="overline">Heatmap</p><h3>Seven Day Pulse</h3></div>
+              </div>
+              <div class="mini-heatmap" id="miniHeatmap"></div>
+            </section>
+            <section class="card span-6">
+              <div class="card-header">
+                <div><p class="overline">Subjects</p><h3>Progress Rings</h3></div>
+              </div>
+              <div class="ring-grid" id="subjectRings"></div>
+            </section>
+            <section class="card span-6">
+              <div class="card-header">
+                <div><p class="overline">Deadlines</p><h3>Coming Up</h3></div>
+              </div>
+              <div class="deadline-list" id="deadlineList"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="plannerView" data-title="Planner">
+          <section class="card">
+            <div class="card-header">
+              <div><p class="overline">Drag blocks</p><h3>Weekly Planner</h3></div>
+              <div class="segmented" id="plannerMode">
+                <button class="active" data-mode="week" type="button">Week</button>
+                <button data-mode="month" type="button">Month</button>
+                <button data-mode="year" type="button">Year</button>
+              </div>
+            </div>
+            <form class="inline-form" id="eventForm">
+              <input id="eventTitle" type="text" placeholder="Study block title" required />
+              <select id="eventSubject"></select>
+              <input id="eventDate" type="date" required />
+              <input id="eventStart" type="time" value="18:00" required />
+              <input id="eventMinutes" type="number" min="15" step="15" value="60" aria-label="Duration minutes" />
+              <select id="eventType">
+                <option value="study">Study</option>
+                <option value="exam">Exam</option>
+                <option value="assignment">Assignment</option>
+                <option value="break">Break</option>
+              </select>
+              <button class="btn btn-primary" type="submit"><i data-lucide="plus"></i>Add</button>
+            </form>
+            <div class="planner-grid" id="plannerGrid"></div>
+          </section>
+        </section>
+
+        <section class="view" id="subjectsView" data-title="Subjects">
+          <div class="two-column">
+            <section class="card">
+              <div class="card-header"><div><p class="overline">Organizer</p><h3>Subjects</h3></div></div>
+              <form class="stack-form" id="subjectForm">
+                <label>Name<input id="subjectName" type="text" placeholder="Mathematics" required /></label>
+                <label>Icon<input id="subjectIcon" type="text" maxlength="2" value="📘" required /></label>
+                <label>Color<select id="subjectColor">
+                  <option value="--subject-purple">Mathematics</option>
+                  <option value="--subject-blue">Science / Tech</option>
+                  <option value="--subject-green">Biology / Nature</option>
+                  <option value="--subject-red">History / Arts</option>
+                  <option value="--subject-teal">Languages</option>
+                  <option value="--subject-orange">Literature</option>
+                </select></label>
+                <label>Weekly target hours<input id="subjectTarget" type="number" min="1" value="5" /></label>
+                <button class="btn btn-primary" type="submit">Add subject</button>
+              </form>
+            </section>
+            <section class="subject-grid" id="subjectGrid"></section>
+          </div>
+        </section>
+
+        <section class="view" id="tasksView" data-title="Tasks">
+          <section class="card">
+            <div class="card-header">
+              <div><p class="overline">Assignments</p><h3>Task Board</h3></div>
+              <div class="segmented" id="taskFilter">
+                <button class="active" data-filter="all" type="button">All</button>
+                <button data-filter="todo" type="button">Todo</button>
+                <button data-filter="inprogress" type="button">Doing</button>
+                <button data-filter="done" type="button">Done</button>
+              </div>
+            </div>
+            <form class="inline-form" id="taskForm">
+              <input id="taskTitle" type="text" placeholder="Write the next concrete task" required />
+              <select id="taskSubject"></select>
+              <input id="taskDue" type="datetime-local" required />
+              <select id="taskPriority">
+                <option value="medium">! Medium</option>
+                <option value="high">!! High</option>
+                <option value="critical">!!! Critical</option>
+                <option value="low">· Low</option>
+              </select>
+              <input id="taskMinutes" type="number" min="10" step="5" value="45" aria-label="Estimated minutes" />
+              <button class="btn btn-primary" type="submit"><i data-lucide="plus"></i>Add</button>
+            </form>
+            <div class="task-list" id="taskList"></div>
+          </section>
+        </section>
+
+        <section class="view" id="focusView" data-title="Focus Timer">
+          <div class="focus-grid">
+            <section class="card focus-card">
+              <p class="overline">Pomodoro / Deep Work</p>
+              <h3>Focus Timer</h3>
+              <div class="timer-ring">
+                <svg viewBox="0 0 160 160" aria-hidden="true">
+                  <circle class="timer-bg" cx="80" cy="80" r="68"></circle>
+                  <circle class="timer-fg" id="timerProgress" cx="80" cy="80" r="68"></circle>
+                </svg>
+                <div><strong id="timerDisplay">25:00</strong><span id="timerLabel">Pomodoro</span></div>
+              </div>
+              <div class="segmented timer-modes" id="timerModes">
+                <button class="active" data-mode="pomodoro" data-minutes="25" type="button">25/5</button>
+                <button data-mode="deepwork" data-minutes="90" type="button">Deep</button>
+                <button data-mode="flow" data-minutes="50" type="button">Flow</button>
+                <button data-mode="custom" data-minutes="45" type="button">Custom</button>
+              </div>
+              <div class="timer-controls">
+                <button class="btn btn-primary" id="startTimer" type="button"><i data-lucide="play"></i>Start</button>
+                <button class="btn btn-secondary" id="pauseTimer" type="button"><i data-lucide="pause"></i>Pause</button>
+                <button class="btn btn-ghost" id="resetTimer" type="button"><i data-lucide="rotate-ccw"></i>Reset</button>
+              </div>
+            </section>
+            <section class="card">
+              <div class="card-header"><div><p class="overline">Log</p><h3>Today’s Sessions</h3></div></div>
+              <label>Session subject<select id="focusSubject"></select></label>
+              <label>Ambient sound<select id="soundType">
+                <option value="none">None</option>
+                <option value="rain">Rain</option>
+                <option value="library">Library</option>
+                <option value="whitenoise">White Noise</option>
+                <option value="lofi">Lo-Fi</option>
+              </select></label>
+              <div class="session-list" id="sessionList"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="analyticsView" data-title="Analytics">
+          <div class="analytics-grid">
+            <section class="card span-12">
+              <div class="card-header"><div><p class="overline">52 weeks</p><h3>Study Heatmap</h3></div></div>
+              <div class="year-heatmap" id="yearHeatmap"></div>
+            </section>
+            <section class="card span-7">
+              <div class="card-header"><div><p class="overline">This week</p><h3>Daily Hours</h3></div></div>
+              <div class="bar-chart" id="dailyBars"></div>
+            </section>
+            <section class="card span-5">
+              <div class="card-header"><div><p class="overline">Distribution</p><h3>Subject Time</h3></div></div>
+              <div class="pie-chart" id="subjectPie"><span>No data yet</span></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="goalsView" data-title="Goals">
+          <div class="two-column">
+            <section class="card">
+              <div class="card-header"><div><p class="overline">Long term</p><h3>Goal Tracker</h3></div></div>
+              <form class="stack-form" id="goalForm">
+                <label>Goal title<input id="goalTitle" type="text" required /></label>
+                <label>Target date<input id="goalDate" type="date" required /></label>
+                <label>Progress<input id="goalProgress" type="range" min="0" max="100" value="10" /></label>
+                <button class="btn btn-primary" type="submit">Add goal</button>
+              </form>
+            </section>
+            <section class="goal-list" id="goalList"></section>
+          </div>
+        </section>
+
+        <section class="view" id="notesView" data-title="Notes">
+          <div class="two-column">
+            <section class="card">
+              <div class="card-header"><div><p class="overline">Notebook</p><h3>Quick Notes</h3></div></div>
+              <form class="stack-form" id="noteForm">
+                <label>Title<input id="noteTitle" type="text" required /></label>
+                <label>Subject<select id="noteSubject"></select></label>
+                <label>Note<textarea id="noteBody" rows="10" required></textarea></label>
+                <button class="btn btn-primary" type="submit">Save note</button>
+              </form>
+            </section>
+            <section class="note-list" id="noteList"></section>
+          </div>
+        </section>
+
+        <section class="view" id="settingsView" data-title="Settings">
+          <div class="settings-grid">
+            <section class="card">
+              <div class="card-header"><div><p class="overline">Personalization</p><h3>Profile</h3></div></div>
+              <form class="stack-form" id="settingsForm">
+                <label>Name<input id="userName" type="text" /></label>
+                <label>Avatar emoji<input id="userAvatar" type="text" maxlength="2" /></label>
+                <label>Theme<select id="themeSelect"><option value="dark">Dark</option><option value="light">Light</option><option value="auto">Auto</option></select></label>
+                <label>Accent<select id="accentSelect"><option value="amber">Amber</option><option value="teal">Teal</option><option value="rose">Rose</option><option value="violet">Violet</option><option value="sky">Sky</option></select></label>
+                <label>Font size<select id="fontScale"><option value="compact">Compact</option><option value="normal">Normal</option><option value="large">Large</option></select></label>
+                <label>Daily study goal hours<input id="dailyGoal" type="number" min="1" max="16" /></label>
+                <button class="btn btn-primary" type="submit">Save settings</button>
+              </form>
+            </section>
+            <section class="card">
+              <div class="card-header"><div><p class="overline">Data</p><h3>Import / Export</h3></div></div>
+              <div class="button-stack">
+                <button class="btn btn-secondary" id="exportData" type="button"><i data-lucide="download"></i>Export JSON</button>
+                <label class="btn btn-secondary file-button"><i data-lucide="upload"></i>Import JSON<input id="importData" type="file" accept="application/json" /></label>
+                <button class="btn btn-danger" id="resetData" type="button"><i data-lucide="trash-2"></i>Reset all data</button>
+              </div>
+            </section>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <dialog class="modal" id="quickAddModal">
+      <form method="dialog" class="modal-card">
+        <button class="icon-button modal-close" value="cancel" aria-label="Close quick add" title="Close"><i data-lucide="x"></i></button>
+        <p class="overline">Quick add</p>
+        <h3>Capture a task</h3>
+        <input id="quickTaskTitle" type="text" placeholder="Task title" />
+        <button class="btn btn-primary" id="quickTaskSave" value="default" type="button">Save task</button>
+      </form>
+    </dialog>
+
+    <div class="toast-zone" id="toastZone" aria-live="polite"></div>
+
+    <template id="emptyTemplate">
+      <div class="empty-state">
+        <strong>Nothing here yet</strong>
+        <span>Add your first item to begin shaping the plan.</span>
+      </div>
+    </template>
+
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+    <script src="assets/js/app.classic.js"></script>
+  </body>
+</html>
